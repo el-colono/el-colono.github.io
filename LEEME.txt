@@ -1,0 +1,33 @@
+EL COLONO - MAPA DE VENTA DE LOTES (página web)
+
+ARCHIVOS
+  index.html     la página (abrila con el Bloc de notas o VS Code para configurar)
+  data.json      geometría de lotes, calles, canal y amenities
+  estados.csv    disponibilidad de cada lote (disponible / reservado / vendido)
+  satelital.jpg  fondo del plano  |  portal.jpg, club.jpg, paseo.jpg  galería
+
+1) CONFIGURAR (en index.html, bloque CONFIGURACIÓN casi al final)
+  WA_NUM    = número de WhatsApp de ventas, ej. '5493644123456'
+  SHEET_CSV = opcional, link de Google Sheets (ver punto 3)
+
+2) PUBLICAR (gratis y con https, necesario para la ubicación del celular)
+  Netlify Drop: entrá a app.netlify.com/drop y arrastrá esta carpeta entera.
+  Te da un link tipo https://el-colono.netlify.app (se puede cambiar el nombre
+  o conectar un dominio propio, ej. lotes.elcolono.com.ar).
+  Para actualizar, volvés a arrastrar la carpeta en el mismo sitio.
+
+3) CAMBIAR DISPONIBILIDAD
+  Opción A (simple): editar estados.csv y volver a subir la carpeta.
+  Opción B (recomendada): Google Sheets
+   - Importá estados.csv en una hoja nueva (columnas: lote, estado).
+   - Archivo > Compartir > Publicar en la web > la hoja > formato CSV > Publicar.
+   - Copiá ese link y pegalo en SHEET_CSV.
+   - Desde ahí, cambiás "disponible / reservado / vendido" en la hoja (incluso
+     desde el celular) y la página lo toma sola en pocos minutos.
+
+4) IMPORTANTE
+  - La imagen satelital es una captura de Google Maps: para una web comercial
+    conviene reemplazarla por una ortofoto propia de drone (mismo nombre de
+    archivo, satelital.jpg, encuadre de la plantilla).
+  - Ubicación del celular aproximada hasta tomar dos mojones con GPS.
+  - Superficies aproximadas, sujetas a mensura aprobada.

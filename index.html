@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El Colono · Lotes</title>
+<meta name="description" content="Barrio cerrado El Colono: mapa interactivo de lotes disponibles, superficies, amenities y consulta por WhatsApp.">
+<meta property="og:title" content="El Colono · Lotes en preventa">
+<meta property="og:description" content="Elegí tu lote en el mapa interactivo y consultá por WhatsApp.">
+<meta property="og:image" content="club.jpg">
+<meta name="theme-color" content="#173d2b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido y confiado, como una inmobiliaria de campo seria.
+   IDEA: el plano de loteo que el vendedor despliega sobre el capó de la camioneta.
+   PICTURE: el satelital real con los lotes pintados por disponibilidad, a pantalla grande.
+   COLOUR and TYPE: verde monte profundo, tierra clara, semáforo de disponibilidad; Outfit + Inter.
+   LAYOUT: banda verde con cifras, mapa protagonista con panel lateral, amenities abajo. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ec,#0f1712);--ink:light-dark(#1b241e,#e9efe9);--mut:light-dark(#5d6a61,#9fb0a5);--card:light-dark(#ffffff,#16211a);--line:light-dark(#e2ddd1,#26352b);--deep:#173d2b;--sand:#e9dcc0;--ok:#3fae5a;--res:#f0ad2e;--sold:#d6463f;--acc:#25d366}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--res);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--deep);color:#f3efe4;padding:clamp(20px,3vw,36px) max(4vw,16px) 22px}
+.top .row{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between;max-width:1400px;margin:auto}
+.top h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+.top p{margin:6px 0 0;color:#cfdccf;font-size:16px}
+.stats{display:flex;gap:22px;flex-wrap:wrap}
+.stat b{display:block;font:700 30px/1 Outfit,sans-serif}
+.stat span{font-size:13px;color:#cfdccf;display:flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.wa{display:inline-flex;align-items:center;gap:8px;background:var(--acc);color:#0b2a17;font-weight:600;text-decoration:none;padding:12px 18px;border-radius:999px;min-height:44px}
+.wa svg{width:20px;height:20px}
+</style>
+<header class="top">
+  <div class="row">
+    <div>
+      <h1>El Colono</h1>
+      <p>Barrio cerrado · Lotes en preventa · Primera entrega: manzanas A, B y C</p>
+    </div>
+    <div class="stats" id="stats">
+      <div class="stat"><b id="nDisp">–</b><span><i class="dot" style="background:var(--ok)"></i>Disponibles</span></div>
+      <div class="stat"><b id="nRes">–</b><span><i class="dot" style="background:var(--res)"></i>Reservados</span></div>
+      <div class="stat"><b id="nSold">–</b><span><i class="dot" style="background:var(--sold)"></i>Vendidos</span></div>
+    </div>
+    <a class="wa" id="waTop" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2s-1 .3-3.4-.7a11.6 11.6 0 0 1-4.6-4.1c-.4-.6-1-1.7-1-3.1s.8-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.6-.1 1.2z"/></svg>Consultar por WhatsApp</a>
+  </div>
+</header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:0;max-width:1400px;margin:auto;border-bottom:1px solid var(--line)}
+.mapwrap{position:relative;height:min(82vh,900px);min-height:520px;background:#26342a;overflow:hidden;touch-action:none}
+#map{width:100%;height:100%;display:block;cursor:grab;user-select:none}
+#map.drag{cursor:grabbing}
+.lot{stroke:#fff;stroke-width:.35;fill-opacity:.55;transition:fill-opacity .15s}
+.lot:hover{fill-opacity:.8}
+.lot.dim{fill-opacity:.08;stroke-opacity:.35}
+.lot.sel{fill-opacity:.9;stroke:#fff;stroke-width:1.3}
+.lbl{font:600 3.2px Inter,sans-serif;fill:#fff;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:.6px}
+.mzl{font:700 11px Outfit,sans-serif;fill:#fff;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.45);stroke-width:1.6px}
+.ctl{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px}
+.ctl button{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.92);color:#173d2b;font-size:20px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.legend{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.92);color:#1b241e;border-radius:12px;padding:8px 12px;font-size:13px;display:flex;gap:12px;flex-wrap:wrap;max-width:calc(100% - 24px)}
+.legend span{display:flex;align-items:center;gap:6px}
+.toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(23,61,43,.95);color:#fff;font-size:14px;padding:8px 14px;border-radius:10px;max-width:80%;display:none;text-align:center}
+.side{background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;max-height:min(82vh,900px);min-height:520px}
+.filters{padding:16px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px}
+.chip[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.flabel{font-size:13px;color:var(--mut)}
+#q{width:100%;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.detail{padding:18px 16px;border-bottom:1px solid var(--line)}
+.detail h2{font-size:32px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;color:#fff;margin-top:8px}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.kv div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.kv b{display:block;font:700 20px/1.1 Outfit,sans-serif;white-space:nowrap}
+.kv span{font-size:12px;color:var(--mut)}
+.detail .wa{width:100%;justify-content:center}
+.adm{display:none;gap:6px;margin-top:12px}
+.adm.on{display:flex}
+.adm button{flex:1;border:0;border-radius:10px;min-height:44px;color:#fff;font-weight:600;font-size:14px}
+.empty{color:var(--mut);font-size:15px}
+.list{overflow:auto;flex:1;padding:6px 8px 12px}
+.li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-radius:10px;padding:8px;color:var(--ink)}
+.li:hover,.li.on{background:var(--bg)}
+.li small{color:var(--mut)}
+.li .m2{font-variant-numeric:tabular-nums;white-space:nowrap}
+.admbar{padding:10px 16px;font-size:13px;color:var(--mut);display:none;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.admbar.on{display:flex}
+.admbar button{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;font-size:13px}
+@media(max-width:600px){.legend{font-size:12px;padding:6px 10px;gap:8px;left:8px;bottom:8px}}
+@media(max-width:900px){.main{grid-template-columns:1fr}.side{border-left:0;max-height:none;min-height:0}.mapwrap{height:70vh;min-height:420px}.list{max-height:420px}}
+</style>
+<main class="main">
+  <div class="mapwrap" id="wrap">
+    <svg id="map" role="img" aria-label="Plano de lotes sobre imagen satelital"></svg>
+    <div class="ctl">
+      <button id="zin" aria-label="Acercar">+</button>
+      <button id="zout" aria-label="Alejar">−</button>
+      <button id="zfit" aria-label="Ver todo el barrio">⤢</button>
+      <button id="gps" aria-label="Mostrar dónde estoy" title="Dónde estoy">◎</button>
+    </div>
+    <div class="legend"><span><i class="dot" style="background:var(--ok)"></i>Disponible</span><span><i class="dot" style="background:var(--res)"></i>Reservado</span><span><i class="dot" style="background:var(--sold)"></i>Vendido</span><span><i class="dot" style="background:#5fb3d9"></i>Canal · parque lineal</span></div>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+  <aside class="side">
+    <div class="filters">
+      <input id="q" type="search" placeholder="Buscar lote, por ej. C-07" aria-label="Buscar lote">
+      <div><div class="flabel">Estado</div><div class="chips" id="fEst"></div></div>
+      <div><div class="flabel">Etapa de entrega</div><div class="chips" id="fEta"></div></div>
+      <div><div class="flabel">Manzana</div><div class="chips" id="fMz"></div></div>
+    </div>
+    <div class="detail" id="detail"><p class="empty">Tocá un lote en el plano para ver su superficie y medidas.</p></div>
+    <div class="list" id="list" aria-label="Lotes filtrados"></div>
+  </aside>
+</main>
+
+<style>
+.amen{max-width:1400px;margin:auto;padding:clamp(28px,4vw,56px) max(4vw,16px)}
+.amen h2{font-size:clamp(28px,4vw,40px)}
+.amen>p{color:var(--mut);max-width:70ch}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 0 10px;margin-top:18px}
+.gal figure{flex:0 0 min(560px,86%);margin:0;scroll-snap-align:start;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.gal img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.gal figcaption{padding:10px 14px;font-size:15px}
+.gnav{display:flex;gap:8px;margin-top:6px}
+.gnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+.alist{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:22px;padding:0;list-style:none}
+.alist li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.alist b{display:block;font-family:Outfit,sans-serif;font-size:18px}
+.alist span{color:var(--mut);font-size:14px}
+footer{padding:22px max(4vw,16px) 36px;color:var(--mut);font-size:13px;max-width:1400px;margin:auto}
+</style>
+<section class="amen">
+  <h2>Amenities del barrio</h2>
+  <p>Club house sobre la franja sur, paseo comercial para residentes junto al ingreso y un parque lineal a lo largo del canal.</p>
+  <div class="gal" id="gal" tabindex="0" aria-label="Galería de imágenes">
+    <figure><img src="portal.jpg" alt="Portal de ingreso con garita y muros de identidad" loading="lazy"><figcaption>Portal de ingreso con guardia y acceso controlado</figcaption></figure>
+    <figure><img src="club.jpg" alt="Vista del sector club house con canchas de pádel, SUM y pileta" loading="lazy"><figcaption>Club house: pádel, SUM, bar con deck, pileta, juegos y quincho</figcaption></figure>
+    <figure><img src="paseo.jpg" alt="Paseo comercial con café y terraza con pérgola" loading="lazy"><figcaption>Paseo comercial para residentes: proveeduría y café con terraza</figcaption></figure>
+  </div>
+  <div class="gnav"><button id="gp" aria-label="Imagen anterior">←</button><button id="gn" aria-label="Imagen siguiente">→</button></div>
+  <ul class="alist">
+    <li><b>2 canchas de pádel</b><span>Junto al club house</span></li>
+    <li><b>SUM y bar con deck</b><span>Salón de eventos y galería semicubierta</span></li>
+    <li><b>Pileta y juegos</b><span>Solárium y juegos infantiles</span></li>
+    <li><b>Quincho</b><span>Con parrillas</span></li>
+    <li><b>Paseo comercial</b><span>Proveeduría, local de servicios y café</span></li>
+    <li><b>Parque lineal</b><span>Franja verde a lo largo del canal</span></li>
+  </ul>
+</section>
+<footer>Imágenes ilustrativas. Superficies y medidas aproximadas, sujetas a plano de mensura aprobado. La ubicación del celular sobre el plano es aproximada. El proyecto puede tener modificaciones.</footer>
+
+<script>
+{
+// ================== CONFIGURACIÓN ==================
+const WA_NUM = '';      // WhatsApp de ventas, formato internacional sin + ni espacios. Ej: 5493644123456
+const SHEET_CSV = '';   // (opcional) link CSV de Google Sheets publicado en la web con columnas: lote,estado
+// Si SHEET_CSV queda vacío, los estados se leen del archivo estados.csv de esta carpeta.
+// ====================================================
+const COL = {disponible:'#3fae5a', reservado:'#f0ad2e', vendido:'#d6463f'};
+const NAME = {disponible:'Disponible', reservado:'Reservado', vendido:'Vendido'};
+const ETAPA = {A:1,B:1,C:1,D:2,E:2,F:2,G:3,H:3};
+const SAT = {x0:-80, x1:267, y0:-131.7, y1:688.3};
+const svgNS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n.toLocaleString('es-AR', {maximumFractionDigits:1});
+let D = null, estado = {}, sel = null;
+const F = {est:'todos', eta:'todas', mz:'todas', q:''};
+
+function waLink(txt){ return 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(txt); }
+$('waTop').href = waLink('Hola, quiero información sobre los lotes de El Colono.');
+
+const map = $('map'), wrap = $('wrap');
+let vb = {x:-20, y:-670, w:290, h:700};
+function setVB(){ map.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); }
+function fit(){ const r = wrap.getBoundingClientRect(), ar = r.width / r.height; const bw = 268, bh = 690;
+  if (bw / bh > ar){ vb.w = bw; vb.h = bw / ar; } else { vb.h = bh; vb.w = bh * ar; }
+  vb.x = 124 - vb.w / 2; vb.y = -322 - vb.h / 2; setVB(); }
+const P = pts => pts.map(p => p[0] + ',' + (-p[1])).join(' ');
+
+function draw(){
+  let h = `<image href="satelital.jpg" x="${SAT.x0}" y="${-SAT.y1}" width="${SAT.x1 - SAT.x0}" height="${SAT.y1 - SAT.y0}" preserveAspectRatio="none"/>`;
+  h += `<polygon points="${P(D.calles)}" fill="#efe9dc" fill-opacity=".55" stroke="none"/>`;
+  h += `<polygon points="${P(D.canal)}" fill="#5fb3d9" fill-opacity=".75"/>`;
+  for (const a of D.amen) h += `<polygon points="${P(a.p)}" fill="#fff" fill-opacity=".55" stroke="#fff" stroke-width=".2"/>`;
+  h += `<rect x="0" y="-645.5" width="247.9" height="645.5" fill="none" stroke="#fff" stroke-width=".8" stroke-dasharray="3 2"/>`;
+  h += '<g id="lots">' + D.lots.map(l => `<polygon class="lot" data-id="${esc(l.id)}" points="${P(l.p)}"/>`).join('') + '</g>';
+  h += '<g id="lbls">' + D.lots.map(l => `<text class="lbl" x="${l.c[0]}" y="${-l.c[1] + 1.1}">${esc(l.id.slice(2))}</text>`).join('') + '</g>';
+  h += D.mz.map(m => `<text class="mzl" x="${m.c[0] - 96}" y="${-m.c[1] + 4}">${esc(m.n)}</text>`).join('');
+  h += `<text class="mzl" x="124" y="14" style="font-size:7px">Club house · amenities</text>`;
+  h += `<text class="mzl" x="10" y="-330" style="font-size:6px" transform="rotate(-90 10 -330)">Bulevar de ingreso</text>`;
+  // norte real
+  h += `<g transform="translate(262 -600) rotate(248.2)"><polygon points="0,-9 4,4 0,1 -4,4" fill="#fff" stroke="#173d2b" stroke-width=".6"/></g><text class="mzl" x="262" y="-585" style="font-size:6px">N real</text>`;
+  h += '<g id="me"></g>';
+  map.innerHTML = h;
+  paint();
+}
+function visible(l){
+  const e = estado[l.id] || 'disponible';
+  if (F.est !== 'todos' && e !== F.est) return false;
+  if (F.eta !== 'todas' && String(ETAPA[l.mz]) !== F.eta) return false;
+  if (F.mz !== 'todas' && l.mz !== F.mz) return false;
+  if (F.q && !l.id.toLowerCase().replace('-', '').includes(F.q.toLowerCase().replace('-', ''))) return false;
+  return true;
+}
+function paint(){
+  const c = {disponible:0, reservado:0, vendido:0};
+  for (const el of map.querySelectorAll('.lot')){
+    const l = byId[el.dataset.id], e = estado[l.id] || 'disponible'; c[e]++;
+    el.style.fill = COL[e];
+    el.classList.toggle('dim', !visible(l));
+    el.classList.toggle('sel', sel === l.id);
+  }
+  $('nDisp').textContent = c.disponible; $('nRes').textContent = c.reservado; $('nSold').textContent = c.vendido;
+  renderList(); renderDetail();
+}
+function renderList(){
+  const ls = D.lots.filter(visible);
+  $('list').innerHTML = ls.length ? ls.map(l => { const e = estado[l.id] || 'disponible';
+    return `<button class="li${sel === l.id ? ' on' : ''}" data-id="${esc(l.id)}"><i class="dot" style="background:${COL[e]}"></i><span><b>Lote ${esc(l.id)}</b> <small>· ${NAME[e]}</small></span><span class="m2">${fmt(l.a)} m²</span></button>`; }).join('')
+    : '<p class="empty" style="padding:8px">No hay lotes con esos filtros.</p>';
+}
+function renderDetail(){
+  const d = $('detail');
+  if (!sel){ d.innerHTML = '<p class="empty">Tocá un lote en el plano para ver su superficie y medidas.</p>'; return; }
+  const l = byId[sel], e = estado[l.id] || 'disponible';
+  const msg = `Hola, me interesa el lote ${l.id} (manzana ${l.mz}, ${fmt(l.a)} m²) de El Colono. ¿Me pasan precio y condiciones?`;
+  d.innerHTML = `<h2>Lote ${esc(l.id)}</h2>
+    <span class="badge" style="background:${COL[e]}">${NAME[e]}</span>
+    <div class="kv"><div><b>${fmt(l.a)}</b><span>m² aprox.</span></div><div><b>${fmt(l.fr)} m</b><span>frente</span></div><div><b>${fmt(l.fo)} m</b><span>fondo</span></div></div>
+    <p style="margin:0 0 12px;color:var(--mut);font-size:14px">Manzana ${esc(l.mz)} · Etapa ${ETAPA[l.mz]} de entrega · Precio: consultar</p>
+    ${e === 'vendido' ? '' : `<a class="wa" href="${waLink(msg)}" target="_blank" rel="noopener">Consultar este lote por WhatsApp</a>`}
+`;
+}
+function select(id, center){
+  sel = id; paint();
+  if (center && id){ const l = byId[id]; vb.w = Math.min(vb.w, 140); vb.h = vb.w * wrap.clientHeight / wrap.clientWidth; vb.x = l.c[0] - vb.w / 2; vb.y = -l.c[1] - vb.h / 2; setVB(); }
+  if (innerWidth <= 900 && id) $('detail').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+// filtros
+function chips(el, key, opts){
+  el.innerHTML = opts.map(([v, t]) => `<button class="chip" data-v="${v}" aria-pressed="${F[key] === v}">${t}</button>`).join('');
+  el.onclick = ev => { const b = ev.target.closest('.chip'); if (!b) return; F[key] = b.dataset.v; for (const c of el.children) c.setAttribute('aria-pressed', c === b); paint(); };
+}
+chips($('fEst'), 'est', [['todos','Todos'],['disponible','Disponibles'],['reservado','Reservados'],['vendido','Vendidos']]);
+chips($('fEta'), 'eta', [['todas','Todas'],['1','1ª · A B C'],['2','2ª · D E F'],['3','3ª · G H']]);
+chips($('fMz'), 'mz', [['todas','Todas'], ...'ABCDEFGH'.split('').map(m => [m, m])]);
+$('q').oninput = e => { F.q = e.target.value.trim(); paint(); const m = D.lots.filter(visible); if (m.length === 1) select(m[0].id, true); };
+$('list').onclick = e => { const b = e.target.closest('.li'); if (b) select(b.dataset.id, true); };
+
+// pan / zoom
+const pts = new Map(); let last = null, moved = 0;
+function toSvg(cx, cy){ const r = map.getBoundingClientRect(); return {x: vb.x + (cx - r.left) / r.width * vb.w, y: vb.y + (cy - r.top) / r.height * vb.h}; }
+function zoomAt(f, cx, cy){ const p = toSvg(cx, cy); const nw = Math.max(25, Math.min(1400, vb.w * f)); const k = nw / vb.w;
+  vb.x = p.x - (p.x - vb.x) * k; vb.y = p.y - (p.y - vb.y) * k; vb.w = nw; vb.h *= k; setVB(); }
+map.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.deltaY > 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY); }, {passive:false});
+map.addEventListener('pointerdown', e => { map.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); moved = 0; map.classList.add('drag'); });
+map.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return;
+  const prev = pts.get(e.pointerId); pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (pts.size === 1){ const r = map.getBoundingClientRect(); const dx = e.clientX - prev.x, dy = e.clientY - prev.y; moved += Math.abs(dx) + Math.abs(dy);
+    vb.x -= dx / r.width * vb.w; vb.y -= dy / r.height * vb.h; setVB(); }
+  else if (pts.size === 2){ const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (last) zoomAt(last / d, (a.x + b.x) / 2, (a.y + b.y) / 2); last = d; moved += 10; }
+});
+const up = e => { pts.delete(e.pointerId); if (pts.size < 2) last = null; if (!pts.size) map.classList.remove('drag'); };
+map.addEventListener('pointerup', e => { const wasTap = moved < 6 && pts.size === 1; up(e);
+  if (wasTap){ const t = document.elementFromPoint(e.clientX, e.clientY); if (t && t.classList.contains('lot')){ const id = t.dataset.id;
+    select(id); } } });
+map.addEventListener('pointercancel', up);
+$('zin').onclick = () => { const r = map.getBoundingClientRect(); zoomAt(1 / 1.4, r.left + r.width / 2, r.top + r.height / 2); };
+$('zout').onclick = () => { const r = map.getBoundingClientRect(); zoomAt(1.4, r.left + r.width / 2, r.top + r.height / 2); };
+$('zfit').onclick = fit;
+
+// ubicación (aproximada; anclada a la esquina noreste del predio)
+const G0 = {lat:-26.7752690, lon:-60.3918263, x:-0.3, y:645.5, rot:111.8 * Math.PI / 180};
+function toLocal(lat, lon){ const ky = 111132.954 - 559.822 * Math.cos(2 * lat * Math.PI / 180), kx = 111412.84 * Math.cos(lat * Math.PI / 180);
+  const n = (lat - G0.lat) * ky, e = (lon - G0.lon) * kx; const c = Math.cos(G0.rot), s = Math.sin(G0.rot);
+  return {x: G0.x + e * c - n * s, y: G0.y + e * s + n * c}; }
+function toast(t, ms){ const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', ms || 4500); }
+let watching = null;
+$('gps').onclick = () => {
+  if (!('geolocation' in navigator)){ toast('Este navegador no da la ubicación.'); return; }
+  try {
+    watching = navigator.geolocation.watchPosition(p => {
+      const q = toLocal(p.coords.latitude, p.coords.longitude);
+      const inside = q.x > -40 && q.x < 290 && q.y > -300 && q.y < 690;
+      $('me').innerHTML = `<circle cx="${q.x}" cy="${-q.y}" r="${Math.max(4, Math.min(30, p.coords.accuracy))}" fill="#2f7cf6" fill-opacity=".18"/><circle cx="${q.x}" cy="${-q.y}" r="2.6" fill="#2f7cf6" stroke="#fff" stroke-width="1"/>`;
+      if (inside){ const hit = D.lots.find(l => pip(q, l.p)); toast(hit ? `Estás aprox. en el lote ${hit.id}` : 'Estás dentro del barrio (ubicación aproximada)'); }
+      else toast('Estás fuera del barrio. El punto azul aparece al llegar.');
+    }, () => toast('No se pudo leer la ubicación. Revisá que el navegador tenga permiso de ubicación y que la página abra con https.', 7000), {enableHighAccuracy:true, maximumAge:5000});
+  } catch(err){ toast('La ubicación no está disponible en esta vista.', 6000); }
+};
+function pip(p, poly){ let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++){ const [xi, yi] = poly[i], [xj, yj] = poly[j];
+  if ((yi > p.y) !== (yj > p.y) && p.x < (xj - xi) * (p.y - yi) / (yj - yi) + xi) c = !c; } return c; }
+
+// galería
+const gal = $('gal'); const step = d => { const f = gal.querySelector('figure'); gal.scrollBy({left: d * (f.clientWidth + 14), behavior:'smooth'}); };
+$('gp').onclick = () => step(-1); $('gn').onclick = () => step(1);
+gal.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+
+// disponibilidad: Google Sheets publicado o estados.csv
+async function loadEstados(){
+  const url = SHEET_CSV || ('estados.csv?v=' + Date.now());
+  try {
+    const t = await (await fetch(url, {cache:'no-store'})).text();
+    const e = {};
+    for (const row of t.split(/\r?\n/).slice(1)){
+      const [id, est] = row.split(/[,;]/).map(x => (x || '').trim().replace(/^"|"$/g, ''));
+      const v = (est || '').toLowerCase();
+      if (id && COL[v]) e[id.toUpperCase()] = v;
+    }
+    estado = e; paint();
+  } catch(err){ /* sin archivo: todos disponibles */ }
+}
+let byId = {};
+const ro = new ResizeObserver(() => { if (D) { const r = wrap.getBoundingClientRect(); vb.h = vb.w * r.height / r.width; setVB(); } });
+fetch('data.json').then(r => r.json()).then(j => { D = j; byId = Object.fromEntries(D.lots.map(l => [l.id, l])); draw(); fit(); ro.observe(wrap); loadEstados(); setInterval(loadEstados, 60000); })
+  .catch(() => { $('detail').innerHTML = '<p class="empty">No se pudo cargar el plano.</p>'; });
+}
+</script>
+</body>
+</html>
