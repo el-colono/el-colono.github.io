@@ -7,7 +7,7 @@
 <meta name="description" content="Barrio cerrado El Colono: mapa interactivo de lotes disponibles, superficies, amenities y consulta por WhatsApp.">
 <meta property="og:title" content="El Colono · Lotes en preventa">
 <meta property="og:description" content="Elegí tu lote en el mapa interactivo y consultá por WhatsApp.">
-<meta property="og:image" content="club.jpg">
+<meta property="og:image" content="Urbanizaci%C3%B3n%20moderna%20al%20atardecer.png">
 <meta name="theme-color" content="#173d2b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -29,7 +29,7 @@ button{font:inherit;cursor:pointer}
 </head>
 <body>
 <style>
-.top{background:var(--deep);color:#f3efe4;padding:clamp(20px,3vw,36px) max(4vw,16px) 22px}
+.top{background:linear-gradient(rgba(16,44,30,.86),rgba(16,44,30,.78)),url("Urbanizaci%C3%B3n%20moderna%20al%20atardecer.png") center 40%/cover,var(--deep);color:#f3efe4;padding:clamp(20px,3vw,36px) max(4vw,16px) 22px}
 .top .row{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between;max-width:1400px;margin:auto}
 .top h1{font-size:clamp(34px,5vw,52px);font-weight:700}
 .top p{margin:6px 0 0;color:#cfdccf;font-size:16px}
@@ -135,6 +135,9 @@ button{font:inherit;cursor:pointer}
 .gal figcaption{padding:10px 14px;font-size:15px}
 .gnav{display:flex;gap:8px;margin-top:6px}
 .gnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+.vt{font-size:24px;margin-top:28px}
+.vids{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+.vids video{width:min(300px,100%);aspect-ratio:9/16;border-radius:14px;background:#000;object-fit:cover}
 .alist{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:22px;padding:0;list-style:none}
 .alist li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .alist b{display:block;font-family:Outfit,sans-serif;font-size:18px}
@@ -143,13 +146,19 @@ footer{padding:22px max(4vw,16px) 36px;color:var(--mut);font-size:13px;max-width
 </style>
 <section class="amen">
   <h2>Amenities del barrio</h2>
-  <p>Club house sobre la franja sur, paseo comercial para residentes junto al ingreso y un parque lineal a lo largo del canal.</p>
+  <p>Club house sobre la franja sur, paseo comercial para residentes junto al ingreso y un parque lineal a lo largo del canal. Imágenes ilustrativas del proyecto.</p>
   <div class="gal" id="gal" tabindex="0" aria-label="Galería de imágenes">
-    <figure><img src="portal.jpg" alt="Portal de ingreso con garita y muros de identidad" loading="lazy"><figcaption>Portal de ingreso con guardia y acceso controlado</figcaption></figure>
-    <figure><img src="club.jpg" alt="Vista del sector club house con canchas de pádel, SUM y pileta" loading="lazy"><figcaption>Club house: pádel, SUM, bar con deck, pileta, juegos y quincho</figcaption></figure>
-    <figure><img src="paseo.jpg" alt="Paseo comercial con café y terraza con pérgola" loading="lazy"><figcaption>Paseo comercial para residentes: proveeduría y café con terraza</figcaption></figure>
+    <figure><img src="Urbanizaci%C3%B3n%20moderna%20al%20atardecer.png" alt="Vista aérea del barrio con casas, calles arboladas, club house y portal" loading="lazy"><figcaption>Vista aérea: calles arboladas, club house con pileta y pádel</figcaption></figure>
+    <figure><img src="Urbanizaci%C3%B3n%20moderna%20entre%20campos%20verdes%20al%20atardecer.png" alt="El barrio rodeado de monte y campo al atardecer" loading="lazy"><figcaption>El barrio entre el monte y el campo</figcaption></figure>
+    <figure><img src="Entrada%20moderna%20de%20El%20Colono%20al%20atardecer.png" alt="Portal de ingreso con garita y muros de identidad al atardecer" loading="lazy"><figcaption>Portal de ingreso al atardecer</figcaption></figure>
+    <figure><img src="Entrada%20moderna%20de%20la%20urbanizaci%C3%B3n%20El%20Colono.png" alt="Portal de ingreso con garita, barrera y cartel El Colono" loading="lazy"><figcaption>Garita y acceso controlado</figcaption></figure>
   </div>
   <div class="gnav"><button id="gp" aria-label="Imagen anterior">←</button><button id="gn" aria-label="Imagen siguiente">→</button></div>
+  <h3 class="vt">Recorrido en video</h3>
+  <div class="vids">
+    <video controls playsinline muted preload="metadata" poster="Urbanizaci%C3%B3n%20moderna%20al%20atardecer.png"><source src="el_colono_reel_cinematografico.mp4" type="video/mp4"><source src="el%20colono%20reel%20cinematografico.mp4" type="video/mp4" onerror="this.parentNode.style.display='none'"></video>
+    <video controls playsinline muted preload="metadata" poster="Entrada%20moderna%20de%20El%20Colono%20al%20atardecer.png"><source src="el_colono_reel_estilo_cinematografico.mp4" type="video/mp4"><source src="el%20colono%20reel%20estilo%20cinematografico.mp4" type="video/mp4" onerror="this.parentNode.style.display='none'"></video>
+  </div>
   <ul class="alist">
     <li><b>2 canchas de pádel</b><span>Junto al club house</span></li>
     <li><b>SUM y bar con deck</b><span>Salón de eventos y galería semicubierta</span></li>
