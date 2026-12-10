@@ -205,13 +205,15 @@ $('waTop').href = waLink('Hola, quiero información sobre los lotes de El Colono
 const map = $('map'), wrap = $('wrap');
 let vb = {x:-20, y:-670, w:290, h:700};
 function setVB(){ map.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); }
-function fit(){ const r = wrap.getBoundingClientRect(), ar = r.width / r.height; const bw = 262, bh = 650;
+function fit(){ const r = wrap.getBoundingClientRect(), ar = r.width / r.height; const bw = 262, bh = 720;
   if (bw / bh > ar){ vb.w = bw; vb.h = bw / ar; } else { vb.h = bh; vb.w = bh * ar; }
-  vb.x = 124 - vb.w / 2; vb.y = -333 - vb.h / 2; setVB(); }
+  vb.x = 124 - vb.w / 2; vb.y = -300 - vb.h / 2; setVB(); }
 const P = pts => pts.map(p => p[0] + ',' + (-p[1])).join(' ');
 
 function draw(){
-  let h = `<defs><filter id="fb" filterUnits="userSpaceOnUse" x="${SAT.x0-80}" y="${-SAT.y1-80}" width="${SAT.x1-SAT.x0+160}" height="${SAT.y1-SAT.y0+160}"><feGaussianBlur stdDeviation="13"/></filter><mask id="fm" maskUnits="userSpaceOnUse" x="${SAT.x0-80}" y="${-SAT.y1-80}" width="${SAT.x1-SAT.x0+160}" height="${SAT.y1-SAT.y0+160}"><rect x="${SAT.x0+34}" y="${-SAT.y1+22}" width="${SAT.x1-SAT.x0-50}" height="${SAT.y1-SAT.y0-58}" rx="30" fill="#fff" filter="url(#fb)"/></mask></defs><image mask="url(#fm)" href="satelital2.jpg" x="${SAT.x0}" y="${-SAT.y1}" width="${SAT.x1 - SAT.x0}" height="${SAT.y1 - SAT.y0}" preserveAspectRatio="none"/>`;
+  let h = `<defs><filter id="fb" filterUnits="userSpaceOnUse" x="${SAT.x0-80}" y="${-SAT.y1-80}" width="${SAT.x1-SAT.x0+160}" height="${SAT.y1-SAT.y0+160}"><feGaussianBlur stdDeviation="13"/></filter><mask id="fm" maskUnits="userSpaceOnUse" x="${SAT.x0-80}" y="${-SAT.y1-80}" width="${SAT.x1-SAT.x0+160}" height="${SAT.y1-SAT.y0+160}"><rect x="${SAT.x0+34}" y="${-SAT.y1+22}" width="${SAT.x1-SAT.x0-50}" height="${SAT.y1-SAT.y0-58}" rx="30" fill="#fff" filter="url(#fb)"/></mask></defs><image mask="url(#fm)" href="satelital3.jpg" x="${SAT.x0}" y="${-SAT.y1}" width="${SAT.x1 - SAT.x0}" height="${SAT.y1 - SAT.y0}" preserveAspectRatio="none"/>`;
+  const AC = {ruta:'#9a9a9a', estN:'#d6d6d6', estS:'#d6d6d6', calz:'#efe9dc', cant:'#9fcf8a', isl:'#9fcf8a'};
+  for (const a of (D.acceso || [])) h += `<path d="M${P(a.p).replace(/ /g,' L')} Z${(a.h||[]).map(r => ' M' + P(r).replace(/ /g,' L') + ' Z').join('')}" fill-rule="evenodd" fill="${AC[a.k]}" fill-opacity=".85" stroke="#fff" stroke-opacity=".6" stroke-width=".25"/>`;
   for (const c of D.calles) h += `<polygon points="${P(c)}" fill="#efe9dc" fill-opacity=".6" stroke="#fff" stroke-opacity=".5" stroke-width=".25"/>`;
   for (const c of D.ctx) h += `<polyline points="${P(c)}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width=".35"/>`;
   h += `<polygon points="${P(D.canal)}" fill="#5fb3d9" fill-opacity=".75"/>`;
@@ -220,7 +222,8 @@ function draw(){
   h += '<g id="lots">' + D.lots.map(l => `<polygon class="lot" data-id="${esc(l.id)}" points="${P(l.p)}"/>`).join('') + '</g>';
   h += '<g id="lbls">' + D.lots.map(l => `<text class="lbl" x="${l.c[0]}" y="${-l.c[1] + 1.1}">${esc(l.id.slice(2))}</text>`).join('') + '</g>';
   h += D.mz.map(m => `<text class="mzl" x="${m.lab[0]}" y="${-m.lab[1] + 4}">${esc(m.n)}</text>`).join('');
-  h += `<text class="mzl" x="180" y="128" style="font-size:7px">Club house · amenities</text>`;
+  h += `<text class="mzl" x="180" y="128" style="font-size:7px">Parque acuático</text>`;
+  if (D.accesoLbl){ const L = D.accesoLbl; h += `<text class="mzl" x="${L.av[0]}" y="${-L.av[1]}" style="font-size:5px" transform="rotate(-90 ${L.av[0]} ${-L.av[1]})">Acceso desde Ruta 95</text><text class="mzl" x="${L.x[0]}" y="${-L.x[1] + 12}" style="font-size:6px">Ruta 95</text>`; }
   h += `<text class="mzl" x="-4" y="-330" style="font-size:6px" transform="rotate(-90 -4 -330)">Colectora · ingreso</text>`;
   // norte real
   h += `<g transform="translate(262 -600) rotate(${D.north})"><polygon points="0,-9 4,4 0,1 -4,4" fill="#fff" stroke="#2f4f2c" stroke-width=".6"/></g><text class="mzl" x="262" y="-585" style="font-size:6px">N real</text>`;
@@ -347,7 +350,7 @@ async function loadEstados(){
 }
 let byId = {};
 const ro = new ResizeObserver(() => { if (D) { const r = wrap.getBoundingClientRect(); vb.h = vb.w * r.height / r.width; setVB(); } });
-fetch('data.json?v=5').then(r => r.json()).then(j => { D = j; byId = Object.fromEntries(D.lots.map(l => [l.id, l])); draw(); fit(); ro.observe(wrap); loadEstados(); setInterval(loadEstados, 60000); })
+fetch('data.json?v=' + Date.now(), {cache:'no-store'}).then(r => r.json()).then(j => { D = j; byId = Object.fromEntries(D.lots.map(l => [l.id, l])); draw(); fit(); ro.observe(wrap); loadEstados(); setInterval(loadEstados, 60000); })
   .catch(() => { $('detail').innerHTML = '<p class="empty">No se pudo cargar el plano.</p>'; });
 }
 </script>
