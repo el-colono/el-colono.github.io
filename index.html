@@ -191,7 +191,7 @@ const SHEET_CSV = '';   // (opcional) link CSV de Google Sheets publicado en la 
 const COL = {disponible:'#3fae5a', reservado:'#f0ad2e', vendido:'#d6463f'};
 const NAME = {disponible:'Disponible', reservado:'Reservado', vendido:'Vendido'};
 const ETAPA = {A:1,B:1,C:1,D:2,E:2,F:2,G:3,H:3};
-const SAT = {x0:-80, x1:267, y0:-131.7, y1:688.3};
+const SAT = {x0:-60.0, x1:279.5, y0:-115.5, y1:701.5};
 const svgNS = 'http://www.w3.org/2000/svg';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -205,24 +205,25 @@ $('waTop').href = waLink('Hola, quiero información sobre los lotes de El Colono
 const map = $('map'), wrap = $('wrap');
 let vb = {x:-20, y:-670, w:290, h:700};
 function setVB(){ map.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); }
-function fit(){ const r = wrap.getBoundingClientRect(), ar = r.width / r.height; const bw = 268, bh = 690;
+function fit(){ const r = wrap.getBoundingClientRect(), ar = r.width / r.height; const bw = 262, bh = 650;
   if (bw / bh > ar){ vb.w = bw; vb.h = bw / ar; } else { vb.h = bh; vb.w = bh * ar; }
-  vb.x = 124 - vb.w / 2; vb.y = -322 - vb.h / 2; setVB(); }
+  vb.x = 124 - vb.w / 2; vb.y = -333 - vb.h / 2; setVB(); }
 const P = pts => pts.map(p => p[0] + ',' + (-p[1])).join(' ');
 
 function draw(){
-  let h = `<defs><filter id="fb" filterUnits="userSpaceOnUse" x="${SAT.x0-80}" y="${-SAT.y1-80}" width="${SAT.x1-SAT.x0+160}" height="${SAT.y1-SAT.y0+160}"><feGaussianBlur stdDeviation="13"/></filter><mask id="fm" maskUnits="userSpaceOnUse" x="${SAT.x0-80}" y="${-SAT.y1-80}" width="${SAT.x1-SAT.x0+160}" height="${SAT.y1-SAT.y0+160}"><rect x="${SAT.x0+34}" y="${-SAT.y1+22}" width="${SAT.x1-SAT.x0-50}" height="${SAT.y1-SAT.y0-58}" rx="30" fill="#fff" filter="url(#fb)"/></mask></defs><image mask="url(#fm)" href="satelital.jpg" x="${SAT.x0}" y="${-SAT.y1}" width="${SAT.x1 - SAT.x0}" height="${SAT.y1 - SAT.y0}" preserveAspectRatio="none"/>`;
-  h += `<polygon points="${P(D.calles)}" fill="#efe9dc" fill-opacity=".55" stroke="none"/>`;
+  let h = `<defs><filter id="fb" filterUnits="userSpaceOnUse" x="${SAT.x0-80}" y="${-SAT.y1-80}" width="${SAT.x1-SAT.x0+160}" height="${SAT.y1-SAT.y0+160}"><feGaussianBlur stdDeviation="13"/></filter><mask id="fm" maskUnits="userSpaceOnUse" x="${SAT.x0-80}" y="${-SAT.y1-80}" width="${SAT.x1-SAT.x0+160}" height="${SAT.y1-SAT.y0+160}"><rect x="${SAT.x0+34}" y="${-SAT.y1+22}" width="${SAT.x1-SAT.x0-50}" height="${SAT.y1-SAT.y0-58}" rx="30" fill="#fff" filter="url(#fb)"/></mask></defs><image mask="url(#fm)" href="satelital2.jpg" x="${SAT.x0}" y="${-SAT.y1}" width="${SAT.x1 - SAT.x0}" height="${SAT.y1 - SAT.y0}" preserveAspectRatio="none"/>`;
+  for (const c of D.calles) h += `<polygon points="${P(c)}" fill="#efe9dc" fill-opacity=".6" stroke="#fff" stroke-opacity=".5" stroke-width=".25"/>`;
+  for (const c of D.ctx) h += `<polyline points="${P(c)}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width=".35"/>`;
   h += `<polygon points="${P(D.canal)}" fill="#5fb3d9" fill-opacity=".75"/>`;
   for (const a of D.amen) h += `<polygon points="${P(a.p)}" fill="#fff" fill-opacity=".55" stroke="#fff" stroke-width=".2"/>`;
-  h += `<rect x="0" y="-645.5" width="247.9" height="645.5" fill="none" stroke="#fff" stroke-width=".8" stroke-dasharray="3 2"/>`;
+  h += `<polygon points="${P(D.limite)}" fill="none" stroke="#fff" stroke-width=".8" stroke-dasharray="3 2"/>`;
   h += '<g id="lots">' + D.lots.map(l => `<polygon class="lot" data-id="${esc(l.id)}" points="${P(l.p)}"/>`).join('') + '</g>';
   h += '<g id="lbls">' + D.lots.map(l => `<text class="lbl" x="${l.c[0]}" y="${-l.c[1] + 1.1}">${esc(l.id.slice(2))}</text>`).join('') + '</g>';
-  h += D.mz.map(m => `<text class="mzl" x="${m.c[0] - 96}" y="${-m.c[1] + 4}">${esc(m.n)}</text>`).join('');
-  h += `<text class="mzl" x="124" y="14" style="font-size:7px">Club house · amenities</text>`;
-  h += `<text class="mzl" x="10" y="-330" style="font-size:6px" transform="rotate(-90 10 -330)">Bulevar de ingreso</text>`;
+  h += D.mz.map(m => `<text class="mzl" x="${m.lab[0]}" y="${-m.lab[1] + 4}">${esc(m.n)}</text>`).join('');
+  h += `<text class="mzl" x="180" y="128" style="font-size:7px">Club house · amenities</text>`;
+  h += `<text class="mzl" x="-4" y="-330" style="font-size:6px" transform="rotate(-90 -4 -330)">Colectora · ingreso</text>`;
   // norte real
-  h += `<g transform="translate(262 -600) rotate(248.2)"><polygon points="0,-9 4,4 0,1 -4,4" fill="#fff" stroke="#2f4f2c" stroke-width=".6"/></g><text class="mzl" x="262" y="-585" style="font-size:6px">N real</text>`;
+  h += `<g transform="translate(262 -600) rotate(${D.north})"><polygon points="0,-9 4,4 0,1 -4,4" fill="#fff" stroke="#2f4f2c" stroke-width=".6"/></g><text class="mzl" x="262" y="-585" style="font-size:6px">N real</text>`;
   h += '<g id="me"></g>';
   map.innerHTML = h;
   paint();
@@ -259,7 +260,7 @@ function renderDetail(){
   const msg = `Hola, me interesa el lote ${l.id} (manzana ${l.mz}, ${fmt(l.a)} m²) de El Colono. ¿Me pasan precio y condiciones?`;
   d.innerHTML = `<h2>Lote ${esc(l.id)}</h2>
     <span class="badge" style="background:${COL[e]}">${NAME[e]}</span>
-    <div class="kv"><div><b>${fmt(l.a)}</b><span>m² aprox.</span></div><div><b>${fmt(l.fr)} m</b><span>frente</span></div><div><b>${fmt(l.fo)} m</b><span>fondo</span></div></div>
+    <div class="kv"><div><b>${fmt(l.a)}</b><span>m² aprox.</span></div><div><b>${fmt(l.fr)} m</b><span>frente</span></div><div><b>${fmt(l.fo)} m</b><span>fondo</span></div></div>${l.canal ? '<p class="obs" style="margin:8px 0 0;font-size:13px;color:#1f78b4">El canal (traza aproximada) pasa por este lote: consultar.</p>' : ''}
     <p style="margin:0 0 12px;color:var(--mut);font-size:14px">Manzana ${esc(l.mz)} · Etapa ${ETAPA[l.mz]} de entrega · Precio: consultar</p>
     ${e === 'vendido' ? '' : `<a class="wa" href="${waLink(msg)}" target="_blank" rel="noopener">Consultar este lote por WhatsApp</a>`}
 `;
@@ -305,11 +306,9 @@ $('zin').onclick = () => { const r = map.getBoundingClientRect(); zoomAt(1 / 1.4
 $('zout').onclick = () => { const r = map.getBoundingClientRect(); zoomAt(1.4, r.left + r.width / 2, r.top + r.height / 2); };
 $('zfit').onclick = fit;
 
-// ubicación (aproximada; anclada a la esquina noreste del predio)
-const G0 = {lat:-26.7752690, lon:-60.3918263, x:-0.3, y:645.5, rot:111.8 * Math.PI / 180};
-function toLocal(lat, lon){ const ky = 111132.954 - 559.822 * Math.cos(2 * lat * Math.PI / 180), kx = 111412.84 * Math.cos(lat * Math.PI / 180);
-  const n = (lat - G0.lat) * ky, e = (lon - G0.lon) * kx; const c = Math.cos(G0.rot), s = Math.sin(G0.rot);
-  return {x: G0.x + e * c - n * s, y: G0.y + e * s + n * c}; }
+// ubicación: transformación lat/lon -> plano georreferenciado (POSGAR 2007 faja 5)
+function toLocal(lat, lon){ const g = D.geo, u = (lon - g.lon0) * 1e5, v = (lat - g.lat0) * 1e5;
+  return {x: g.cx[0] + g.cx[1] * u + g.cx[2] * v, y: g.cy[0] + g.cy[1] * u + g.cy[2] * v}; }
 function toast(t, ms){ const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', ms || 4500); }
 let watching = null;
 $('gps').onclick = () => {
@@ -317,7 +316,7 @@ $('gps').onclick = () => {
   try {
     watching = navigator.geolocation.watchPosition(p => {
       const q = toLocal(p.coords.latitude, p.coords.longitude);
-      const inside = q.x > -40 && q.x < 290 && q.y > -300 && q.y < 690;
+      const inside = pip(q, D.limite);
       $('me').innerHTML = `<circle cx="${q.x}" cy="${-q.y}" r="${Math.max(4, Math.min(30, p.coords.accuracy))}" fill="#2f7cf6" fill-opacity=".18"/><circle cx="${q.x}" cy="${-q.y}" r="2.6" fill="#2f7cf6" stroke="#fff" stroke-width="1"/>`;
       if (inside){ const hit = D.lots.find(l => pip(q, l.p)); toast(hit ? `Estás aprox. en el lote ${hit.id}` : 'Estás dentro del barrio (ubicación aproximada)'); }
       else toast('Estás fuera del barrio. El punto azul aparece al llegar.');
@@ -348,7 +347,7 @@ async function loadEstados(){
 }
 let byId = {};
 const ro = new ResizeObserver(() => { if (D) { const r = wrap.getBoundingClientRect(); vb.h = vb.w * r.height / r.width; setVB(); } });
-fetch('data.json').then(r => r.json()).then(j => { D = j; byId = Object.fromEntries(D.lots.map(l => [l.id, l])); draw(); fit(); ro.observe(wrap); loadEstados(); setInterval(loadEstados, 60000); })
+fetch('data.json?v=2').then(r => r.json()).then(j => { D = j; byId = Object.fromEntries(D.lots.map(l => [l.id, l])); draw(); fit(); ro.observe(wrap); loadEstados(); setInterval(loadEstados, 60000); })
   .catch(() => { $('detail').innerHTML = '<p class="empty">No se pudo cargar el plano.</p>'; });
 }
 </script>

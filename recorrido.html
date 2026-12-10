@@ -161,15 +161,15 @@ const SHEET_CSV = '';   // (opcional) link CSV de Google Sheets publicado, igual
 // yaw0 = giro de la foto: dirección (en grados, horario) del "arriba" del plano respecto del centro de la imagen.
 // sim:true = vista simulada desde el satelital (se reemplaza por la foto real del drone).
 const SCENES = [
-  {id:'centro', t:'Sobre el centro del barrio', img:'pano_centro.jpg', cam:{x:124, y:330, h:130}, yaw0:0, start:{yaw:180, pitch:-28}, sim:true},
-  {id:'sur',    t:'Desde el club house',       img:'pano_sur.jpg',    cam:{x:124, y:-70, h:110}, yaw0:0, start:{yaw:0,   pitch:-22}, sim:true},
+  {id:'centro', t:'Sobre el centro del barrio', img:'pano_centro2.jpg', cam:{x:127, y:333, h:130}, yaw0:0, start:{yaw:180, pitch:-28}, sim:true},
+  {id:'sur',    t:'Desde el club house',       img:'pano_sur2.jpg',   cam:{x:160, y:-70, h:110}, yaw0:0, start:{yaw:0,   pitch:-22}, sim:true},
 ];
 // Rotación del plano local respecto del norte real (rumbo real del "arriba" del plano)
-const PLAN_BEARING = 111.8;
+const PLAN_BEARING = 111.11;
 // Referencias (x,y en el plano local) y lejanas (rumbo real en grados)
 const POI = [
-  {t:'Club house', s:'Pileta · SUM · pádel', x:137, y:12},
-  {t:'Parque lineal', s:'A lo largo del canal', x:60, y:283},
+  {t:'Club house', s:'Pileta · SUM · pádel', x:182, y:-165},
+  {t:'Canal', s:'Traza aproximada', x:136, y:368},
   {t:'Hacia el centro de Sáenz Peña', s:'≈ 4 km', bearing:254.6},
   {t:'N', s:'', bearing:0, north:true},
 ];
@@ -238,7 +238,7 @@ function open(id){
   c.innerHTML = `<button class="x" id="cx" aria-label="Cerrar">✕</button>
     <h2>Lote ${esc(l.id)}</h2>
     <span class="badge" style="background:${COL[st]}">${NAME[st]}</span>
-    <div class="kv"><div><b>${fmt(l.a)} m²</b><span>Superficie</span></div><div><b>${fmt(l.fr)} m</b><span>Frente</span></div><div><b>${fmt(l.fo)} m</b><span>Fondo</span></div></div>
+    <div class="kv"><div><b>${fmt(l.a)} m²</b><span>Superficie</span></div><div><b>${fmt(l.fr)} m</b><span>Frente</span></div><div><b>${fmt(l.fo)} m</b><span>Fondo</span></div></div>${l.canal ? '<p class="obs" style="margin:8px 0 0;font-size:13px;color:#1f78b4">El canal (traza aproximada) pasa por este lote: consultar.</p>' : ''}
     ${st === 'vendido' ? '<p style="margin:0 0 10px;color:var(--mut)">Este lote ya fue vendido. Consultanos por otros similares.</p>' : ''}
     <a class="pill wa" target="_blank" rel="noopener" href="${waLink(`Hola, me interesa el lote ${l.id} de El Colono (${fmt(l.a)} m²). ¿Me pasan información?`)}">Consultar por este lote</a>
     <div class="sub"><span>Manzana ${esc(l.mz)} · Etapa ${ETAPA[l.mz] || '–'}</span><a href="./">Ver en el plano →</a></div>`;
@@ -294,7 +294,7 @@ async function loadEstados(){
   } catch(err){ /* sin archivo: todos disponibles */ }
 }
 
-let ready = fetch('data.json').then(r => r.json()).then(j => { D = j; return loadEstados(); });
+let ready = fetch('data.json?v=2').then(r => r.json()).then(j => { D = j; return loadEstados(); });
 $('go').onclick = async () => { $('intro').classList.add('out'); await ready; if (!viewer) start(); setTimeout(() => $('intro').remove(), 450); };
 setInterval(loadEstados, 60000);
 }
