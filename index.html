@@ -347,7 +347,7 @@ async function loadEstados(){
 }
 let byId = {};
 const ro = new ResizeObserver(() => { if (D) { const r = wrap.getBoundingClientRect(); vb.h = vb.w * r.height / r.width; setVB(); } });
-fetch('data.json?v=3').then(r => r.json()).then(j => { D = j; byId = Object.fromEntries(D.lots.map(l => [l.id, l])); draw(); fit(); ro.observe(wrap); loadEstados(); setInterval(loadEstados, 60000); })
+fetch('data.json?v=5').then(r => r.json()).then(j => { D = j; byId = Object.fromEntries(D.lots.map(l => [l.id, l])); draw(); fit(); ro.observe(wrap); loadEstados(); setInterval(loadEstados, 60000); })
   .catch(() => { $('detail').innerHTML = '<p class="empty">No se pudo cargar el plano.</p>'; });
 }
 </script>

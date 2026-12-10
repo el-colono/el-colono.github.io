@@ -161,8 +161,8 @@ const SHEET_CSV = '';   // (opcional) link CSV de Google Sheets publicado, igual
 // yaw0 = giro de la foto: dirección (en grados, horario) del "arriba" del plano respecto del centro de la imagen.
 // sim:true = vista simulada desde el satelital (se reemplaza por la foto real del drone).
 const SCENES = [
-  {id:'centro', t:'Sobre el centro del barrio', img:'pano_centro3.jpg', cam:{x:127, y:333, h:130}, yaw0:0, start:{yaw:180, pitch:-28}, sim:true},
-  {id:'sur',    t:'Desde el club house',       img:'pano_sur3.jpg',   cam:{x:160, y:-70, h:110}, yaw0:0, start:{yaw:0,   pitch:-22}, sim:true},
+  {id:'centro', t:'Sobre el centro del barrio', img:'pano_centro5.jpg', cam:{x:127, y:333, h:130}, yaw0:0, start:{yaw:180, pitch:-28}, sim:true},
+  {id:'sur',    t:'Desde el club house',       img:'pano_sur5.jpg',   cam:{x:160, y:-70, h:110}, yaw0:0, start:{yaw:0,   pitch:-22}, sim:true},
 ];
 // Rotación del plano local respecto del norte real (rumbo real del "arriba" del plano)
 const PLAN_BEARING = 111.11;
@@ -294,7 +294,7 @@ async function loadEstados(){
   } catch(err){ /* sin archivo: todos disponibles */ }
 }
 
-let ready = fetch('data.json?v=3').then(r => r.json()).then(j => { D = j; return loadEstados(); });
+let ready = fetch('data.json?v=5').then(r => r.json()).then(j => { D = j; return loadEstados(); });
 $('go').onclick = async () => { $('intro').classList.add('out'); await ready; if (!viewer) start(); setTimeout(() => $('intro').remove(), 450); };
 setInterval(loadEstados, 60000);
 }
