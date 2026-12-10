@@ -260,7 +260,7 @@ function renderDetail(){
   const msg = `Hola, me interesa el lote ${l.id} (manzana ${l.mz}, ${fmt(l.a)} m²) de El Colono. ¿Me pasan precio y condiciones?`;
   d.innerHTML = `<h2>Lote ${esc(l.id)}</h2>
     <span class="badge" style="background:${COL[e]}">${NAME[e]}</span>
-    <div class="kv"><div><b>${fmt(l.a)}</b><span>m² aprox.</span></div><div><b>${fmt(l.fr)} m</b><span>frente</span></div><div><b>${fmt(l.fo)} m</b><span>fondo</span></div></div>${l.canal ? '<p class="obs" style="margin:8px 0 0;font-size:13px;color:#1f78b4">El canal (traza aproximada) pasa por este lote: consultar.</p>' : ''}
+    <div class="kv"><div><b>${fmt(l.a)}</b><span>m² aprox.</span></div><div><b>${fmt(l.fr)} m</b><span>frente</span></div><div><b>${fmt(l.fo)} m</b><span>fondo</span></div></div>${l.nota ? `<p class="obs" style="margin:8px 0 0;font-size:13px;color:#1f78b4">${esc(l.nota)}. Unos ${fmt(l.au)} m² quedan fuera de la franja del canal (8 m).</p>` : (l.canal ? '<p class="obs" style="margin:8px 0 0;font-size:13px;color:#1f78b4">El canal (traza aproximada) roza este lote: consultar.</p>' : '')}
     <p style="margin:0 0 12px;color:var(--mut);font-size:14px">Manzana ${esc(l.mz)} · Etapa ${ETAPA[l.mz]} de entrega · Precio: consultar</p>
     ${e === 'vendido' ? '' : `<a class="wa" href="${waLink(msg)}" target="_blank" rel="noopener">Consultar este lote por WhatsApp</a>`}
 `;
@@ -347,7 +347,7 @@ async function loadEstados(){
 }
 let byId = {};
 const ro = new ResizeObserver(() => { if (D) { const r = wrap.getBoundingClientRect(); vb.h = vb.w * r.height / r.width; setVB(); } });
-fetch('data.json?v=2').then(r => r.json()).then(j => { D = j; byId = Object.fromEntries(D.lots.map(l => [l.id, l])); draw(); fit(); ro.observe(wrap); loadEstados(); setInterval(loadEstados, 60000); })
+fetch('data.json?v=3').then(r => r.json()).then(j => { D = j; byId = Object.fromEntries(D.lots.map(l => [l.id, l])); draw(); fit(); ro.observe(wrap); loadEstados(); setInterval(loadEstados, 60000); })
   .catch(() => { $('detail').innerHTML = '<p class="empty">No se pudo cargar el plano.</p>'; });
 }
 </script>
